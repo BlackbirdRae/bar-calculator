@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar Shopping Calculator — Blackbirds &amp; Tonic</title>
+<!--
+  ══════════════════════════════════════════════════════════════════
+  BLACKBIRDS & TONIC LLC — Client Bar Shopping Calculator
+  Self-contained. No frameworks, no CDN, no server, no cookies.
+
+  TO EMBED ON YOUR WEBSITE:
+    1. Upload this file to your host, then drop in an iframe:
+       <iframe src="/bt-bar-calculator.html"
+               style="width:100%;border:0;height:2400px"
+               title="Bar Shopping Calculator"></iframe>
+    2. Or paste everything between <body> and </body> (plus the
+       <style> block) straight into a custom-HTML block.
+  ══════════════════════════════════════════════════════════════════
+-->
+<style>
+:root{
+  --black:#0d0d0d; --charcoal:#1e1e1e; --panel:#171717; --field:#111;
+  --copper:#b8832a; --copper-lt:#d4a044; --cream:#f5f0e8; --white:#fff;
+  --muted:#8b8b8b; --muted-2:#6d6d6d; --border:#2e2e2e; --border-lt:#3a3a3a;
+  --success:#3a7d44;
+  --r:12px; --r-sm:8px;
+  --serif:'Didot','Bodoni MT','Playfair Display','Hoefler Text',Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--black);color:var(--cream);font-family:var(--sans);
+     font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 64px}
+
+/* ── Header ── */
+header.bt{border-bottom:1px solid var(--border);background:
+  linear-gradient(180deg,#111 0%,var(--black) 100%);padding:30px 18px 26px;margin-bottom:26px}
+.hd{max-width:1180px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand-icon{width:62px;height:62px;border-radius:50%;overflow:hidden;flex-shrink:0;
+  border:1px solid var(--border-lt);background:var(--charcoal)}
+.brand-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);
+  font-weight:600;margin-bottom:6px}
+h1{font-family:var(--serif);font-size:31px;font-weight:400;margin:0 0 6px;
+   color:var(--white);letter-spacing:.01em}
+.sub{color:var(--muted);font-size:14px;max-width:620px;margin:0}
+
+/* ── Layout ── */
+.cols{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.col-in{flex:1 1 380px;min-width:320px}
+.col-out{flex:1 1 440px;min-width:320px;position:sticky;top:18px}
+@media (max-width:900px){.col-out{position:static}}
+
+/* ── Cards ── */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;margin-bottom:18px}
+.card h3{font-family:var(--serif);font-size:12px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--copper);margin:0 0 16px;padding-bottom:9px;
+  border-bottom:1px solid var(--border)}
+.hint{font-size:12px;color:var(--muted-2);margin:-6px 0 14px;line-height:1.5}
+
+/* ── Package cards ── */
+.pkgs{display:grid;grid-template-columns:1fr;gap:10px}
+.pkg{background:var(--field);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+.pkg:hover{border-color:var(--border-lt)}
+.pkg.on{border-color:var(--copper);background:#1a1408}
+.pkg-n{font-family:var(--serif);font-size:17px;color:var(--white);margin-bottom:3px}
+.pkg.on .pkg-n{color:var(--copper-lt)}
+.pkg-d{font-size:12.5px;color:var(--muted);line-height:1.5}
+.pkg-b{position:absolute;top:12px;right:14px;font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--copper);border:1px solid var(--copper);
+  border-radius:20px;padding:2px 8px;font-weight:600}
+
+/* ── Fields ── */
+.fld{margin-bottom:17px}
+.fld:last-child{margin-bottom:0}
+.lab{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:13px;font-weight:600;color:var(--cream);margin-bottom:7px;gap:10px}
+.lab .v{color:var(--copper-lt);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.lab .q{font-weight:400;color:var(--muted-2);font-size:11.5px}
+input[type=range]{width:100%;accent-color:var(--copper);cursor:pointer;height:20px;margin:0}
+.ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted-2);margin-top:1px}
+input[type=number],input[type=text],select{background:var(--field);border:1px solid var(--border);
+  color:var(--cream);border-radius:var(--r-sm);padding:8px 10px;font-size:13.5px;
+  font-family:inherit;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--copper)}
+select{cursor:pointer;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+                   linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 51%,calc(100% - 10px) 51%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+.num-row{display:flex;gap:12px;flex-wrap:wrap}
+.num-row .fld{flex:1 1 130px;margin-bottom:0}
+
+/* ── Radio pills ── */
+.lvls{display:grid;gap:8px}
+.lvl{display:flex;gap:11px;align-items:flex-start;background:var(--field);
+  border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 13px;cursor:pointer}
+.lvl.on{border-color:var(--copper);background:#1a1408}
+.lvl input{accent-color:var(--copper);margin:3px 0 0;flex-shrink:0}
+.lvl-t{font-size:13px;font-weight:600;color:var(--cream)}
+.lvl.on .lvl-t{color:var(--copper-lt)}
+.lvl-s{font-size:11.5px;color:var(--muted-2);line-height:1.45}
+
+/* ── Mix bar ── */
+.mixbar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-bottom:14px;background:var(--field)}
+.mixbar i{display:block;height:100%}
+.mixkey{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;font-size:11.5px;color:var(--muted)}
+.mixkey span{display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* ── Cocktail rows ── */
+.ck{background:var(--field);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:13px;margin-bottom:10px}
+.ck-top{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+.ck-top input{flex:1}
+.ck-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ck-grid label{font-size:11px;color:var(--muted-2);display:block;margin-bottom:3px}
+.x{background:none;border:1px solid var(--border);color:var(--muted);width:29px;height:29px;
+  border-radius:6px;cursor:pointer;font-size:15px;line-height:1;flex-shrink:0}
+.x:hover{border-color:#c0392b;color:#c0392b}
+.add{width:100%;background:none;border:1px dashed var(--border-lt);color:var(--copper);
+  padding:9px;border-radius:var(--r-sm);cursor:pointer;font-size:12.5px;font-weight:600;
+  font-family:inherit;letter-spacing:.04em}
+.add:hover{border-color:var(--copper);background:#1a1408}
+.add:disabled{opacity:.35;cursor:not-allowed}
+
+/* ── Toggles ── */
+.tg{display:flex;align-items:center;gap:11px;cursor:pointer;padding:7px 0;
+  border-bottom:1px solid #232323}
+.tg:last-child{border-bottom:0}
+.sw{width:38px;height:21px;border-radius:11px;background:#333;position:relative;
+  flex-shrink:0;transition:background .18s}
+.sw i{position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;
+  background:#777;transition:left .18s,background .18s}
+.tg.on .sw{background:var(--copper)}
+.tg.on .sw i{left:19.5px;background:#fff}
+.tg-t{font-size:13px;color:var(--muted);flex:1}
+.tg.on .tg-t{color:var(--cream)}
+.tg-q{font-size:12px;color:var(--copper-lt);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ── Results ── */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--field);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:12px 13px;text-align:center}
+.tile b{display:block;font-family:var(--serif);font-size:25px;color:var(--copper-lt);
+  font-weight:400;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted-2)}
+.out{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;margin-bottom:18px}
+.out.hl{border-color:#3d3020}
+.grp{margin-bottom:20px}
+.grp:last-child{margin-bottom:0}
+.grp-h{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--copper);
+  font-weight:600;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;
+  border-bottom:1px solid #212121}
+.li:last-child{border-bottom:0}
+.li-n{font-size:13.5px;color:var(--cream)}
+.li-s{font-size:11px;color:var(--muted-2);display:block;margin-top:1px}
+.li-q{font-size:14px;font-weight:700;color:var(--white);white-space:nowrap;
+  font-variant-numeric:tabular-nums;text-align:right}
+.li-q em{display:block;font-style:normal;font-size:10.5px;color:var(--muted-2);font-weight:400}
+.empty{font-size:13px;color:var(--muted-2);font-style:italic;padding:4px 0}
+.incl{background:#141210;border:1px solid #2a2418;border-radius:var(--r);padding:16px 18px;
+  margin-bottom:18px}
+.incl-h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper);
+  font-weight:600;margin-bottom:8px}
+.incl ul{margin:0;padding-left:17px;font-size:12.5px;color:var(--muted);line-height:1.75}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 150px;background:var(--copper);color:#0d0d0d;border:0;border-radius:var(--r-sm);
+  padding:12px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;
+  letter-spacing:.04em}
+.btn:hover{background:var(--copper-lt)}
+.btn.ghost{background:none;border:1px solid var(--border-lt);color:var(--cream)}
+.btn.ghost:hover{border-color:var(--copper);color:var(--copper-lt)}
+.foot{margin-top:26px;padding-top:18px;border-top:1px solid var(--border);
+  font-size:11.5px;color:var(--muted-2);line-height:1.7}
+.foot b{color:var(--muted);font-weight:600}
+
+/* ── Tier reference ── */
+.tier-sec{margin-top:34px;padding-top:30px;border-top:1px solid var(--border)}
+.tier-hd{margin-bottom:22px;max-width:760px}
+.tier-hd h2{font-family:var(--serif);font-size:26px;font-weight:400;color:var(--white);margin:0 0 8px}
+.tier-hd p{color:var(--muted);font-size:13.5px;margin:0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:26px}
+.tcard{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;cursor:pointer;transition:border-color .15s,background .15s}
+.tcard:hover{border-color:var(--border-lt)}
+.tcard.on{border-color:var(--copper);background:#1a1408}
+.tcard-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;gap:8px}
+.tcard-n{font-family:var(--serif);font-size:19px;color:var(--white)}
+.tcard.on .tcard-n{color:var(--copper-lt)}
+.tcard-r{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);
+  white-space:nowrap}
+.tcard-b{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:14px}
+.tcard-c{border-top:1px solid var(--border);padding-top:12px;display:flex;
+  justify-content:space-between;align-items:flex-end;gap:10px}
+.tcard-c b{font-family:var(--serif);font-size:27px;color:var(--copper-lt);font-weight:400;
+  line-height:1;font-variant-numeric:tabular-nums}
+.tcard-c span{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);
+  text-align:right;line-height:1.5}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.pill{background:var(--field);border:1px solid var(--border);color:var(--muted);
+  border-radius:20px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;
+  transition:border-color .15s,color .15s}
+.pill:hover{border-color:var(--border-lt);color:var(--cream)}
+.pill.on{border-color:var(--copper);color:var(--copper-lt);background:#1a1408}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
+.bcol{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.bcol.on{border-color:#3d3020}
+.bcol-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.bcol-n{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--copper);font-weight:600}
+.bcol-r{font-size:11px;color:var(--muted-2);white-space:nowrap}
+.brow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;
+  font-size:13px;border-bottom:1px solid #202020}
+.brow:last-child{border-bottom:0}
+.brow span{color:var(--cream)}
+.brow em{font-style:normal;color:var(--muted-2);font-variant-numeric:tabular-nums;
+  font-size:12px;white-space:nowrap}
+.bnote{font-size:11.5px;color:var(--muted-2);margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--border);line-height:1.55}
+.disc{margin-top:20px;font-size:11.5px;color:var(--muted-2);line-height:1.7;max-width:820px}
+
+/* ── Print ── */
+@media print{
+  body{background:#fff;color:#111}
+  header.bt,.col-in,.acts,.pkgs,.hint{display:none!important}
+  .col-out{width:100%;min-width:0}
+  .out,.incl,.tile{background:#fff;border-color:#ccc;color:#111}
+  .li-n,.li-q,.tile b{color:#111}
+  .grp-h,.incl-h,.eyebrow{color:#8a6220}
+  .wrap{padding:0}
+  .print-h{display:block!important}
+}
+.print-h{display:none;font-family:var(--serif);font-size:22px;margin:0 0 4px;color:#111}
+.print-s{display:none}
+@media print{.print-s{display:block;font-size:12px;color:#555;margin-bottom:16px}}
+</style>
+</head>
+<body>
+
+<header class="bt">
+  <div class="hd">
+    <div class="brand-icon"><img src="data:image/png;base64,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" alt="Blackbirds &amp; Tonic"></div>
+    <div>
+      <div class="eyebrow">Blackbirds &amp; Tonic</div>
+      <h1>Bar Shopping Calculator</h1>
+      <p class="sub">Tell us about your day and we'll tell you what to bring. Choose your package,
+        set your guest count and hours, and we'll work out the bottles, cases, and cans —
+        so nothing runs dry and nothing goes to waste.</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="cols">
+
+  <!-- ══ INPUTS ══ -->
+  <div class="col-in">
+
+    <div class="card">
+      <h3>Your Package</h3>
+      <div class="pkgs" id="pkgs"></div>
+    </div>
+
+    <div class="card">
+      <h3>The Basics</h3>
+      <div class="fld">
+        <div class="lab"><span>Total guests</span><span class="v" id="g_v">100</span></div>
+        <input type="range" id="g" min="10" max="400" step="5" value="100">
+        <div class="ends"><span>10</span><span>400</span></div>
+      </div>
+      <div class="fld">
+        <div class="lab"><span>Guests not drinking alcohol <span class="q">kids, designated drivers, anyone skipping</span></span><span class="v" id="na_v">10</span></div>
+        <input type="range" id="na" min="0" max="200" step="1" value="10">
+        <div class="ends"><span>0</span><span id="na_max">200</span></div>
+      </div>
+      <div class="fld">
+        <div class="lab"><span>Hours of bar service</span><span class="v" id="h_v">5 hrs</span></div>
+        <input type="range" id="h" min="1" max="8" step="0.5" value="5">
+        <div class="ends"><span>1</span><span>8</span></div>
+      </div>
+      <div class="fld" style="margin-bottom:0">
+        <div class="lab" style="margin-bottom:9px"><span>How your crowd drinks</span></div>
+        <div class="lvls" id="lvls"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Drink Mix</h3>
+      <p class="hint">Move one slider and the rest rebalance to 100%. If you're not sure, our
+        defaults reflect what we pour at a typical event.</p>
+      <div class="mixbar" id="mixbar"></div>
+      <div class="mixkey" id="mixkey"></div>
+      <div id="mixsliders"></div>
+    </div>
+
+    <div class="card" id="wine_card">
+      <h3>Wine &amp; Bubbles</h3>
+      <div class="fld">
+        <div class="lab"><span>Sparkling share of the wine</span><span class="v" id="sp_v">30%</span></div>
+        <input type="range" id="sp" min="0" max="100" step="5" value="30">
+        <div class="ends"><span>0%</span><span>100%</span></div>
+      </div>
+      <p class="hint" style="margin-top:2px">Planning a toast for every guest? Give bubbles at least
+        20% — one 750ml bottle pours about six flutes.</p>
+      <div id="winesliders"></div>
+    </div>
+
+    <div class="card" id="beer_card">
+      <h3>Beer</h3>
+      <p class="hint">Split by style. We add a 10% buffer — beer is the one thing guests
+        reach for without thinking.</p>
+      <div id="beersliders"></div>
+    </div>
+
+    <div class="card" id="ck_card">
+      <h3>Signature Cocktails</h3>
+      <p class="hint" id="ck_hint"></p>
+      <div id="cks"></div>
+      <button class="add" id="ck_add">+ Add a cocktail</button>
+    </div>
+
+    <div class="card" id="well_card">
+      <h3>Full Bar Spirits</h3>
+      <p class="hint">For guests ordering off-menu — a gin and tonic, a whiskey neat, a vodka soda.
+        These are the bottles behind the bar. Pours are figured at 1.5 oz.</p>
+      <div id="wellsliders"></div>
+    </div>
+
+    <div class="card" id="stap_card">
+      <h3>Bar Staples &amp; Liqueurs</h3>
+      <p class="hint">The supporting cast — the bottles that turn spirits into classics.
+        Toggle what you'd like stocked and we'll size it to your guest count.</p>
+      <div id="staples"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ RESULTS ══ -->
+  <div class="col-out">
+    <h2 class="print-h">Bar Shopping List — Blackbirds &amp; Tonic</h2>
+    <div class="print-s" id="print_s"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="out hl" id="list"></div>
+    <div class="incl" id="incl"></div>
+    <div class="acts">
+      <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+      <button class="btn ghost" id="copy">Copy list</button>
+    </div>
+    <div class="foot">
+      <b>How we get there.</b> Bottles are 750ml (25.4 oz). Wine pours at 5 oz — about five glasses
+      per bottle; sparkling at 4 oz, about six. Beer counts as one 12 oz can or bottle per drink,
+      plus a 10% buffer. Spirits pour at 1.5 oz unless you've set a cocktail differently.
+      Everything rounds up to whole bottles, cases, and cans — you can always send the unopened
+      ones home.<br><br>
+      <b>An estimate, not a promise.</b> Every crowd is its own animal. If your guest list skews
+      toward one end — a wedding where everyone's ordering the signature, a summer afternoon where
+      it's all beer — tell us and we'll adjust the mix with you.<br><br>
+      <b>Questions on any of it?</b> That's what the consultation is for. Bring this list to our
+      call and we'll walk it line by line. Cheers.
+    </div>
+  </div>
+
+</div>
+
+<div class="tier-sec">
+  <div class="tier-hd">
+    <h2>What the bottles cost</h2>
+    <p>Same list, three shelves. Pick a tier to see roughly what your order comes to —
+      then browse the labels behind each one. Every bottle below is a real brand at a
+      real shelf price, so you can walk into a shop knowing what you're looking for.</p>
+  </div>
+  <div class="tgrid" id="tgrid"></div>
+  <div class="pills" id="pills"></div>
+  <div class="bgrid" id="bgrid"></div>
+  <p class="disc">
+    Prices are US shelf averages surveyed in August&nbsp;2026 for a 750ml bottle — beer is priced
+    by the case of 24. They move with retailer, state, and season, and warehouse clubs
+    routinely beat them. Treat these as orientation, not a quote. Mixing tiers is not only
+    fine, it's what we'd suggest: a standard vodka disappears into a cocktail with
+    fresh-squeezed juice, while the bottle poured neat is worth trading up.
+    Nothing here is a brand we're paid to name — just what we see working behind the bar.
+  </p>
+</div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ══════════ Constants ══════════ */
+var OZ750 = 25.36;      // usable oz in a 750ml bottle
+var WINE_POUR = 5;      // oz
+var SPARK_POUR = 4;     // oz
+var WELL_POUR = 1.5;    // oz
+var BEER_BUFFER = 1.10;
+
+var SPIRITS = ['Vodka','Gin','White Rum','Dark / Spiced Rum','Blanco Tequila',
+  'Reposado Tequila','Mezcal','Bourbon','Rye Whiskey','Irish Whiskey','Scotch',
+  'Brandy / Cognac','Prosecco / Champagne','Non-alcoholic spirit'];
+
+var MODS = ['None','Triple Sec / Orange Liqueur','Elderflower Liqueur','Aperol','Campari',
+  'Amaretto','Coffee Liqueur','Dry Vermouth','Sweet Vermouth','Ginger Liqueur',
+  'Peach / Raspberry Liqueur'];
+
+/* ══════════ Bottle tiers ══════════
+   Shelf prices surveyed August 2026 across US retailers. They move with
+   retailer, state and season — these are for orientation, not quoting. */
+var TIERS = [
+  {id:'standard', name:'Standard', range:'$12–22',
+   blurb:'Dependable, familiar labels. Mixed into a cocktail with fresh juice and housemade syrup, most guests won’t clock the difference — this is where the majority of bar budgets land.'},
+  {id:'premium', name:'Premium', range:'$23–32',
+   blurb:'Brands your guests will recognise by name. Noticeably smoother poured neat or over a single rock, and the sweet spot if you want the bar to feel considered without doubling the spend.'},
+  {id:'platinum', name:'Platinum', range:'$33 and up',
+   blurb:'Top shelf. Bottles worth drinking on their own — worth it for a small guest list, a spirits-forward crowd, or one showpiece pour alongside standard well bottles.'}
+];
+
+/* Representative price per unit, used only for the budget estimate. */
+var EST = {
+  spirit: {standard:18,  premium:27,   platinum:42},
+  liqueur:{standard:18,  premium:28,   platinum:40},
+  wine:   {standard:15,  premium:26,   platinum:45},
+  spark:  {standard:14,  premium:26,   platinum:55},
+  beer:   {standard:0.95,premium:1.35, platinum:1.80},
+  bitters:{standard:12,  premium:12,   platinum:12}
+};
+
+var BRANDS = {
+  'Vodka': {
+    standard:[['Smirnoff',15],['Gordon’s',14],['New Amsterdam',15],['Svedka',15],['Sobieski',16],['Wheatley',18]],
+    premium: [['Absolut',22],['Tito’s',23],['Stolichnaya',24],['Reyka',24],['Ketel One',27],['Cîroc',30]],
+    platinum:[['Grey Goose',33],['Belvedere',35],['Chopin',40],['Nikka Coffey',40],['Absolut Elyx',45],['Crystal Head',50]]
+  },
+  'Gin': {
+    standard:[['Gordon’s',14],['Seagram’s',15],['New Amsterdam',15],['Beefeater',21],['Puerto de Indias',22]],
+    premium: [['Tanqueray',26],['Bombay Sapphire',27],['Ford’s',28],['Aviation',30],['Martin Miller’s',30]],
+    platinum:[['Hendrick’s',36],['The Botanist',40],['Empress 1908',40],['Sipsmith',40],['Nolet’s Silver',50],['Monkey 47',65]]
+  },
+  'Tequila & Mezcal': {
+    standard:[['Sauza Silver',18],['Jose Cuervo Gold',20],['Familia Camarena',20],['Olmeca Altos',22]],
+    premium: [['Espolòn',24],['Cazadores',28],['1800 Silver',29],['Don Julio Blanco',30],['Herradura Silver',32]],
+    platinum:[['Patrón Silver',35],['Del Maguey Vida Mezcal',38],['Lalo Blanco',40],['Casamigos',55],['Don Julio Añejo',60],['Código Reposado',75],['Clase Azul Reposado',150]]
+  },
+  'Rum': {
+    standard:[['Castillo',15],['Bacardí Superior',16],['Bacardí Gold',16],['Bacardí Black',18],['Malibu',20],['The Kraken',20],['Plantation 3 Star',20]],
+    premium: [['Appleton Estate Signature',24],['Gosling’s Black Seal',24],['Mount Gay Eclipse',25],['Real McCoy 3yr',25],['Leblon Cachaça',28],['Plantation Barbados 5yr',30],['Myers’s',30]],
+    platinum:[['Smith & Cross',35],['Real McCoy 5yr',35],['Plantation OFTD',38],['Barbancourt 8yr',40],['Diplomático Reserva',45],['Appleton Estate 12yr',50]]
+  },
+  'Whiskey & Bourbon': {
+    standard:[['Evan Williams',16],['Evan Williams Bottled-in-Bond',20],['Jim Beam',22],['Old Grand-Dad BiB',22]],
+    premium: [['Four Roses Yellow Label',24],['Larceny',25],['Jack Daniel’s',28],['Jameson',29],['Elijah Craig Small Batch',30],['Maker’s Mark',32],['Crown Royal',32]],
+    platinum:[['Bulleit',34],['High West',35],['Woodford Reserve',40],['Knob Creek',40],['Johnnie Walker Black',40],['Basil Hayden',45],['Michter’s Small Batch',49],['Glenlivet 12yr',50],['Angel’s Envy',58]]
+  },
+  'Liqueurs & Modifiers': {
+    standard:[['Martini & Rossi Vermouth',12],['Bols',14],['DeKuyper Triple Sec',17],['DeKuyper Blue Curaçao',17],['Dolin Vermouth',18]],
+    premium: [['Jägermeister',27],['Aperol',28],['Goldschläger',28],['Campari',30],['Carpano Antica',32],['Luxardo Maraschino',32]],
+    platinum:[['Chambord',37],['Grand Marnier',37],['Cointreau',38],['Drambuie',39],['St-Germain',40],['Ancho Reyes',45],['Italicus',57]]
+  },
+  'Wine': {
+    standard:[['Bogle',10],['14 Hands',12],['Ecco Domani',13],['Josh Cellars',15],['Kim Crawford',15],['Whispering Angel Rosé',22]],
+    premium: [['Meiomi',24],['La Crema',25],['Sonoma-Cutrer',26],['Duckhorn Sauvignon Blanc',28],['Belle Glos',30]],
+    platinum:[['Rombauer Chardonnay',42],['Duckhorn Merlot',45],['Cakebread Chardonnay',50],['Far Niente',70],['Caymus Napa Cabernet',77]]
+  },
+  'Bubbles': {
+    standard:[['Freixenet Cava',11],['Segura Viudas',11],['Bottega Gold',12],['La Marca Prosecco',15],['Mionetto',15]],
+    premium: [['Chandon Brut',24],['Gloria Ferrer',25],['Roederer Estate',29],['Schramsberg',32]],
+    platinum:[['Perrier-Jouët',60],['Moët & Chandon',60],['Veuve Clicquot',65],['Bollinger',75],['Dom Pérignon',230]]
+  },
+  'Beer': {
+    standard:[['Coors Light',22],['Bud Light',22],['Miller Lite',22],['Pabst Blue Ribbon',20]],
+    premium: [['Modelo Especial',32],['Pacifico',32],['Corona Extra',32],['Stella Artois',34],['Sierra Nevada',33]],
+    platinum:[['Allagash White',42],['Lagunitas IPA',40],['Firestone Walker',42],['Local craft & imports',45]]
+  }
+};
+var BEER_CATS = {'Beer':1};
+
+/* Which price table a given bottle name belongs to. */
+var LIQ_SET = {};
+['Triple Sec / Orange Liqueur','Elderflower Liqueur','Aperol','Campari','Amaretto',
+ 'Coffee Liqueur','Dry Vermouth','Sweet Vermouth','Ginger Liqueur',
+ 'Peach / Raspberry Liqueur'].forEach(function(n){ LIQ_SET[n] = 1; });
+function kindOf(name){
+  if(name === 'Aromatic bitters') return 'bitters';
+  if(name === 'Prosecco / Champagne') return 'spark';
+  if(LIQ_SET[name]) return 'liqueur';
+  return 'spirit';
+}
+
+var CAT_LABEL = {cocktails:'Signature cocktails', wine:'Wine & bubbles',
+                 beer:'Beer', spirits:'Full bar spirits'};
+var CAT_COLOR = {cocktails:'#b8832a', wine:'#7d5b8c', beer:'#c4923f', spirits:'#5f7a6b'};
+
+/* ══════════ Packages ══════════ */
+var PKG = [
+  { id:1, name:'Feathered Flights',
+    tag:'Beer &amp; Wine Bar',
+    desc:'Beer and wine pour service. No hard alcohol — perfect when that’s the plan, or when your venue asks for it.',
+    cats:['wine','beer'], mix:{wine:60,beer:40}, maxCk:0, popular:false,
+    incl:['Beer and wine pour service','Professional bartender(s)',
+          'Bar setup &amp; breakdown — 2 hrs setup, 1 hr breakdown',
+          'All bar supplies, equipment, ice and disposables',
+          'Up to 4 hours of service','Consultation &amp; event planning support'] },
+  { id:2, name:'Tailfeather Tonics',
+    tag:'Cocktail Bar',
+    desc:'Two signature cocktails built around your event — each one served with or without alcohol — plus full beer and wine service.',
+    cats:['cocktails','wine','beer'], mix:{cocktails:50,wine:30,beer:20}, maxCk:4, popular:true,
+    incl:['Beer and wine pour service','2 signature cocktails — served with or without alcohol',
+          'Professional bartender(s)','Bar setup &amp; breakdown — 2 hrs setup, 1 hr breakdown',
+          'All bar supplies, equipment, ice and disposables',
+          'Up to 5 hours of service','Pre-event cocktail consultation'] },
+  { id:3, name:'Blackbird’s Bounty',
+    tag:'Full Bar',
+    desc:'Everything in Tailfeather Tonics plus an expanded spirits menu and premium bar presentation. Every drink available with or without alcohol.',
+    cats:['cocktails','wine','beer','spirits'], mix:{cocktails:35,wine:25,beer:20,spirits:20},
+    maxCk:4, popular:false,
+    incl:['Beer and wine pour service','Expanded spirits menu — every drink with or without alcohol',
+          '2 signature cocktails','Multiple professional bartenders',
+          'Premium bar setup &amp; presentation — 2 hrs setup, 1 hr breakdown',
+          'All bar supplies, equipment, ice and disposables',
+          'Up to 6 hours of service','Dedicated event coordinator','Pre-event tasting &amp; consultation'] }
+];
+
+var LEVELS = [
+  ['light','Light','About 1 drink the first hour, half a drink each hour after. Daytime, brunch, a short toast-and-go.'],
+  ['average','Average','Roughly one drink per guest per hour. Where most events land.'],
+  ['heavy','Heavy','Two an hour for the first two hours, then one an hour. Long receptions and a crowd that came to celebrate.']
+];
+
+/* ══════════ State ══════════ */
+var S = {
+  pkg: 2,
+  guests: 100, na: 10, hours: 5, level: 'average',
+  mix: {cocktails:50, wine:30, beer:20, spirits:0},
+  sparkling: 30,
+  wine: {'White':40,'Red':35,'Rosé':25},
+  beer: {'Light lager':45,'IPA / craft':30,'Mexican lager':25},
+  well: {'Vodka':30,'Bourbon / Whiskey':20,'Tequila':18,'Gin':14,'Rum':10,'Scotch':8},
+  cocktails: [
+    {name:'Blackbird & Tonic', spirit:'Gin', oz:1.5, mod:'None', modOz:0.5},
+    {name:'Signature No. 2', spirit:'Blanco Tequila', oz:1.5, mod:'Triple Sec / Orange Liqueur', modOz:0.5}
+  ],
+  staples: {ts:true, dv:true, sv:true, bit:true, ap:false, cp:false, cl:false},
+  tier: 'premium', brandCat: 'Vodka'
+};
+
+/* ══════════ Helpers ══════════ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+/* 90 * 1.10 is 99.00000000000001 in floating point — that would buy a whole
+   extra case of beer. Round off the noise before rounding up. */
+function ceil(x){ return Math.ceil(Math.round(x*1e6)/1e6); }
+function pkg(){ for(var i=0;i<PKG.length;i++) if(PKG[i].id===S.pkg) return PKG[i]; }
+
+/* Move one key to `val`, spread the remainder across the others, keep ints summing to 100. */
+function rebalance(obj, keys, key, val){
+  val = clamp(Math.round(val),0,100);
+  var others = keys.filter(function(k){ return k!==key; });
+  var rem = 100 - val;
+  var sum = others.reduce(function(s,k){ return s + (obj[k]||0); },0);
+  var raw = {};
+  others.forEach(function(k,i){
+    raw[k] = sum > 0 ? (obj[k]||0)/sum*rem : (i===0 ? rem : 0);
+  });
+  // largest-remainder rounding so the whole thing lands on exactly 100
+  var floors = {}, used = 0;
+  others.forEach(function(k){ floors[k] = Math.floor(raw[k]); used += floors[k]; });
+  var left = rem - used;
+  others.slice().sort(function(a,b){ return (raw[b]-floors[b])-(raw[a]-floors[a]); })
+    .forEach(function(k){ if(left>0){ floors[k]++; left--; } });
+  others.forEach(function(k){ obj[k] = floors[k]; });
+  obj[key] = val;
+}
+
+/* ══════════ The math ══════════ */
+function calc(){
+  var P = pkg();
+  var adults = Math.max(0, S.guests - S.na);
+  var h = S.hours;
+  var dpp = S.level === 'light' ? 1 + 0.5*Math.max(0, h-1)
+          : S.level === 'heavy' ? 2*Math.min(h,2) + Math.max(0, h-2)
+          : h;
+  var total = adults * dpp;
+
+  var d = {cocktails:0, wine:0, beer:0, spirits:0};
+  P.cats.forEach(function(c){ d[c] = total * (S.mix[c]||0)/100; });
+
+  /* Spirits & liqueurs, tallied in ounces so one bottle covers every use */
+  var oz = {}, use = {};
+  function add(name, amount, tag){
+    if(amount <= 0) return;
+    oz[name] = (oz[name]||0) + amount;
+    (use[name] = use[name] || {})[tag] = true;
+  }
+
+  var cks = S.cocktails.slice(0, P.maxCk);
+  var perCk = cks.length ? d.cocktails/cks.length : 0;
+  var ckRows = [];
+  cks.forEach(function(c){
+    add(c.spirit, perCk * c.oz, 'cocktail');
+    if(c.mod !== 'None') add(c.mod, perCk * c.modOz, 'cocktail');
+    ckRows.push({name:c.name || 'Signature cocktail', servings:Math.round(perCk), spirit:c.spirit});
+  });
+
+  var hasWell = P.cats.indexOf('spirits') >= 0;
+  if(hasWell){
+    Object.keys(S.well).forEach(function(k){
+      add(k, d.spirits * (S.well[k]/100) * WELL_POUR, 'bar');
+    });
+  }
+
+  var byName = {};
+  Object.keys(oz).forEach(function(k){
+    byName[k] = {name:k, bottles:ceil(oz[k]/OZ750), tags:use[k]};
+  });
+
+  /* Bar staples — full-bar package only. Where a staple is already on the
+     shelf for a cocktail, take the larger count instead of stacking them. */
+  var mixedD = d.cocktails + d.spirits;
+  /* Staples are sized off off-menu pours only — whatever a signature cocktail
+     needs is already tallied exactly from its recipe, and merged in below.
+     share = how often that bottle gets reached for, pour = oz when it does. */
+  function staple(share, pour){
+    return Math.max(1, ceil(d.spirits * share * pour / OZ750));
+  }
+  var stapDef = {
+    ts: ['Triple Sec / Orange Liqueur', staple(0.15, 0.75)],
+    dv: ['Dry Vermouth',               Math.max(1, ceil(S.guests/100))],
+    sv: ['Sweet Vermouth',             Math.max(1, ceil(S.guests/100))],
+    ap: ['Aperol',                     staple(0.08, 1.5)],
+    cp: ['Campari',                    staple(0.08, 1.5)],
+    cl: ['Coffee Liqueur',             staple(0.08, 1.0)],
+    bit:['Aromatic bitters',           S.guests > 150 ? 2 : 1]
+  };
+  if(hasWell){
+    Object.keys(stapDef).forEach(function(k){
+      if(!S.staples[k]) return;
+      var nm = stapDef[k][0], q = stapDef[k][1];
+      if(byName[nm]){ byName[nm].bottles = Math.max(byName[nm].bottles, q); }
+      else { byName[nm] = {name:nm, bottles:q, tags:{}}; }
+      byName[nm].tags.staple = true;
+    });
+  }
+
+  var SUB = {
+    'cocktail':            'For your signature cocktails',
+    'bar':                 'Behind the bar for off-menu pours',
+    'staple':              'Bar staple',
+    'cocktail,bar':        'Signature cocktails + off-menu pours',
+    'cocktail,staple':     'Signature cocktails + bar staple',
+    'bar,staple':          'Off-menu pours + bar staple',
+    'cocktail,bar,staple': 'Cocktails, off-menu pours and bar staple'
+  };
+  var bottles = Object.keys(byName).map(function(k){
+    var r = byName[k];
+    var t = ['cocktail','bar','staple'].filter(function(x){ return r.tags[x]; }).join(',');
+    return {name:r.name, bottles:r.bottles, sub:SUB[t] || '', kind:kindOf(r.name)};
+  }).filter(function(r){ return r.bottles > 0; })
+    .sort(function(a,b){ return b.bottles - a.bottles || a.name.localeCompare(b.name); });
+
+  /* Wine */
+  var sparkD = d.wine * S.sparkling/100;
+  var stillD = d.wine - sparkD;
+  var wineRows = [];
+  if(sparkD > 0) wineRows.push({name:'Prosecco / Champagne', sub:'Sparkling — 4 oz pour',
+    bottles:ceil(sparkD*SPARK_POUR/OZ750), spark:true});
+  Object.keys(S.wine).forEach(function(k){
+    var b = ceil(stillD*(S.wine[k]/100)*WINE_POUR/OZ750);
+    if(b > 0) wineRows.push({name:k + ' wine', sub:'Still — 5 oz pour', bottles:b});
+  });
+
+  /* Beer */
+  var cans = ceil(d.beer * BEER_BUFFER);
+  var beerRows = [];
+  Object.keys(S.beer).forEach(function(k){
+    var c = ceil(cans * S.beer[k]/100);
+    if(c > 0) beerRows.push({name:k, cans:c,
+      sub: Math.floor(c/24) + ' case' + (Math.floor(c/24)===1?'':'s') +
+           ' + ' + Math.ceil((c%24)/6) + ' six-pack' + (Math.ceil((c%24)/6)===1?'':'s')});
+  });
+
+  var stapQty = {};
+  Object.keys(stapDef).forEach(function(k){
+    stapQty[k] = byName[stapDef[k][0]] ? byName[stapDef[k][0]].bottles : stapDef[k][1];
+  });
+
+  /* Mixers & non-alcoholic */
+  var naServ = S.na * 1.25 * h;
+  var waterGal = Math.ceil((S.na*8*h*1.25 + adults*8*Math.ceil(h/2))/128*10)/10;
+  var mixerL = ceil(mixedD * 4 / 33.8);
+  var naRows = [];
+  naRows.push({name:'Still water', sub:'Everyone, all night', qty:waterGal + ' gal'});
+  if(S.na > 0) naRows.push({name:'Soft drinks, lemonade, iced tea',
+    sub:'For your ' + S.na + ' non-drinking guest' + (S.na===1?'':'s'),
+    qty:(Math.ceil(naServ*8/128*10)/10) + ' gal'});
+  if(mixerL > 0){
+    naRows.push({name:'Club soda &amp; tonic', sub:'Splits or 1L bottles',
+      qty:Math.ceil(mixerL*0.5) + ' L'});
+    naRows.push({name:'Cola, ginger beer, juices', sub:'Split however your menu leans',
+      qty:Math.ceil(mixerL*0.5) + ' L'});
+  }
+
+  var totalBottles = bottles.reduce(function(s,r){ return s+r.bottles; },0)
+                   + wineRows.reduce(function(s,r){ return s+r.bottles; },0);
+  /* per-style rounding means the styles can exceed the raw count — the tile
+     should show what actually goes in the cart */
+  cans = beerRows.reduce(function(s,r){ return s+r.cans; },0);
+
+  return {P:P, adults:adults, dpp:dpp, total:total, d:d, bottles:bottles, ckRows:ckRows,
+          wineRows:wineRows, beerRows:beerRows, stapQty:stapQty, naRows:naRows,
+          cans:cans, totalBottles:totalBottles};
+}
+
+/* ══════════ Render: inputs ══════════ */
+function slider(id, label, val, note){
+  return '<div class="fld"><div class="lab"><span>' + label +
+    (note ? ' <span class="q">' + note + '</span>' : '') +
+    '</span><span class="v">' + val + '%</span></div>' +
+    '<input type="range" data-s="' + id + '" min="0" max="100" step="1" value="' + val + '">' +
+    '<div class="ends"><span>0%</span><span>100%</span></div></div>';
+}
+
+function renderPkgs(){
+  $('pkgs').innerHTML = PKG.map(function(p){
+    return '<div class="pkg' + (p.id===S.pkg?' on':'') + '" data-p="' + p.id + '">' +
+      (p.popular ? '<span class="pkg-b">Most requested</span>' : '') +
+      '<div class="pkg-n">' + p.name + '</div>' +
+      '<div class="pkg-d"><strong style="color:#a99b86">' + p.tag + '</strong> &middot; ' + p.desc + '</div></div>';
+  }).join('');
+}
+
+function renderLevels(){
+  $('lvls').innerHTML = LEVELS.map(function(l){
+    return '<label class="lvl' + (S.level===l[0]?' on':'') + '">' +
+      '<input type="radio" name="lvl" value="' + l[0] + '"' + (S.level===l[0]?' checked':'') + '>' +
+      '<span><span class="lvl-t">' + l[1] + '</span><br><span class="lvl-s">' + l[2] + '</span></span></label>';
+  }).join('');
+}
+
+function renderMixBar(){
+  var cats = pkg().cats;
+  $('mixbar').innerHTML = cats.map(function(c){
+    return '<i style="width:' + S.mix[c] + '%;background:' + CAT_COLOR[c] + '"></i>';
+  }).join('');
+  $('mixkey').innerHTML = cats.map(function(c){
+    return '<span><i class="dot" style="background:' + CAT_COLOR[c] + '"></i>' +
+      CAT_LABEL[c] + ' ' + S.mix[c] + '%</span>';
+  }).join('');
+}
+function renderMix(){
+  var cats = pkg().cats;
+  renderMixBar();
+  $('mixsliders').innerHTML = cats.map(function(c){
+    return slider('mix:' + c, CAT_LABEL[c], S.mix[c]);
+  }).join('');
+}
+
+/* Push new values into an already-rendered slider group without replacing
+   the element the user is currently dragging. */
+function syncGroup(prefix, obj, moved){
+  var els = document.querySelectorAll('input[data-s^="' + prefix + ':"]');
+  Array.prototype.forEach.call(els, function(inp){
+    var k = inp.getAttribute('data-s').split(':')[1];
+    if(inp !== moved) inp.value = obj[k];
+    var fld = inp.parentNode, v = fld.querySelector('.v');
+    if(v) v.textContent = obj[k] + '%';
+  });
+}
+
+function renderSplits(){
+  $('winesliders').innerHTML = Object.keys(S.wine).map(function(k){
+    return slider('wine:' + k, k, S.wine[k]);
+  }).join('');
+  $('beersliders').innerHTML = Object.keys(S.beer).map(function(k){
+    return slider('beer:' + k, k, S.beer[k]);
+  }).join('');
+  $('wellsliders').innerHTML = Object.keys(S.well).map(function(k){
+    return slider('well:' + k, k, S.well[k]);
+  }).join('');
+}
+
+function renderCks(){
+  var P = pkg();
+  var list = S.cocktails.slice(0, P.maxCk);
+  $('cks').innerHTML = list.map(function(c,i){
+    return '<div class="ck">' +
+      '<div class="ck-top"><input type="text" data-ck="' + i + '" data-f="name" value="' +
+        esc(c.name) + '" placeholder="Name your cocktail">' +
+      (list.length > 1 ? '<button class="x" data-rm="' + i + '" title="Remove">&times;</button>' : '') +
+      '</div><div class="ck-grid">' +
+      '<div><label>Base spirit</label><select data-ck="' + i + '" data-f="spirit">' +
+        SPIRITS.map(function(s){ return '<option' + (s===c.spirit?' selected':'') + '>' + s + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div><label>Pour per drink</label><select data-ck="' + i + '" data-f="oz">' +
+        [1.25,1.5,1.75,2,2.5].map(function(o){
+          return '<option value="' + o + '"' + (o===c.oz?' selected':'') + '>' + o + ' oz</option>'; }).join('') +
+      '</select></div>' +
+      '<div><label>Liqueur or modifier</label><select data-ck="' + i + '" data-f="mod">' +
+        MODS.map(function(m){ return '<option' + (m===c.mod?' selected':'') + '>' + m + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div><label>Modifier pour</label><select data-ck="' + i + '" data-f="modOz"' +
+        (c.mod==='None'?' disabled':'') + '>' +
+        [0.25,0.5,0.75,1].map(function(o){
+          return '<option value="' + o + '"' + (o===c.modOz?' selected':'') + '>' + o + ' oz</option>'; }).join('') +
+      '</select></div></div></div>';
+  }).join('');
+  $('ck_add').disabled = list.length >= P.maxCk;
+  $('ck_hint').innerHTML = 'Your package includes <strong style="color:#a99b86">two signature ' +
+    'cocktails</strong>, each served with or without alcohol. Add up to ' + P.maxCk +
+    ' here to see how the bottles shake out — anything past two is a small per-guest add-on ' +
+    'we can price at consultation. Drinks are divided evenly across the menu.';
+}
+
+function renderStaples(){
+  var names = {ts:'Triple sec / orange liqueur', dv:'Dry vermouth', sv:'Sweet vermouth',
+    ap:'Aperol', cp:'Campari', cl:'Coffee liqueur', bit:'Aromatic bitters'};
+  var q = calc().stapQty;
+  $('staples').innerHTML = Object.keys(names).map(function(k){
+    var on = S.staples[k], n = on ? (q[k]||0) : 0;
+    return '<div class="tg' + (on?' on':'') + '" data-st="' + k + '">' +
+      '<span class="sw"><i></i></span><span class="tg-t">' + names[k] + '</span>' +
+      '<span class="tg-q">' + (on ? n + (n===1?' bottle':' bottles') : '') + '</span></div>';
+  }).join('');
+}
+
+/* ══════════ Render: results ══════════ */
+function rows(list){
+  if(!list.length) return '<div class="empty">Nothing needed here.</div>';
+  return list.map(function(r){
+    return '<div class="li"><span class="li-n">' + r.name +
+      (r.sub ? '<span class="li-s">' + r.sub + '</span>' : '') + '</span>' +
+      '<span class="li-q">' + r.qty + (r.note ? '<em>' + r.note + '</em>' : '') + '</span></div>';
+  }).join('');
+}
+
+function renderOut(){
+  var r = calc(), P = r.P;
+
+  $('tiles').innerHTML =
+    '<div class="tile"><b>' + Math.round(r.total) + '</b><span>Drinks</span></div>' +
+    '<div class="tile"><b>' + (Math.round(r.dpp*10)/10) + '</b><span>Per guest</span></div>' +
+    '<div class="tile"><b>' + r.totalBottles + '</b><span>Bottles</span></div>' +
+    '<div class="tile"><b>' + r.cans + '</b><span>Beers</span></div>';
+
+  var html = '';
+
+  if(P.cats.indexOf('cocktails') >= 0 || P.cats.indexOf('spirits') >= 0){
+    html += '<div class="grp"><div class="grp-h">Spirits &amp; Liqueurs — 750ml bottles</div>' +
+      rows(r.bottles.map(function(b){
+        return {name:b.name, sub:b.sub, qty:b.bottles, note:b.bottles===1?'bottle':'bottles'};
+      })) + '</div>';
+  }
+
+  html += '<div class="grp"><div class="grp-h">Wine &amp; Bubbles — 750ml bottles</div>' +
+    rows(r.wineRows.map(function(w){
+      return {name:w.name, sub:w.sub, qty:w.bottles, note:w.bottles===1?'bottle':'bottles'};
+    })) + '</div>';
+
+  html += '<div class="grp"><div class="grp-h">Beer — 12 oz cans or bottles</div>' +
+    rows(r.beerRows.map(function(b){
+      return {name:b.name, sub:b.sub, qty:b.cans, note:'cans'};
+    })) + '</div>';
+
+  html += '<div class="grp"><div class="grp-h">Mixers &amp; Non-Alcoholic</div>' +
+    rows(r.naRows) + '</div>';
+
+  if(r.ckRows.length){
+    html += '<div class="grp"><div class="grp-h">Cocktails Poured</div>' +
+      rows(r.ckRows.map(function(c){
+        return {name:c.name, sub:'Base: ' + c.spirit, qty:c.servings, note:'drinks'};
+      })) + '</div>';
+  }
+
+  $('list').innerHTML = html;
+
+  $('incl').innerHTML = '<div class="incl-h">Already included with ' + P.name + '</div><ul><li>' +
+    P.incl.join('</li><li>') + '</li></ul>' +
+    '<p style="font-size:12px;color:#8b8b8b;margin:10px 0 0;line-height:1.6">' +
+    'You bring the bottles — we bring everything else. Ice, glassware, garnish tools, ' +
+    'the bar itself, and the people behind it.</p>';
+
+  $('print_s').textContent = S.guests + ' guests · ' + S.hours + ' hours · ' +
+    P.name + ' · ' + Math.round(r.total) + ' drinks estimated';
+}
+
+/* ══════════ Copy to clipboard ══════════ */
+function plain(){
+  var r = calc(), P = r.P, L = [];
+  L.push('BAR SHOPPING LIST — Blackbirds & Tonic');
+  L.push(P.name + ' — ' + P.tag.replace(/&amp;/g,'&'));
+  L.push(S.guests + ' guests (' + r.adults + ' drinking) · ' + S.hours + ' hours · ' +
+    S.level + ' pour');
+  L.push('Estimated ' + Math.round(r.total) + ' drinks total');
+  L.push('');
+  if(r.bottles.length){
+    L.push('SPIRITS & LIQUEURS (750ml)');
+    r.bottles.forEach(function(b){ L.push('  ' + b.bottles + ' × ' + b.name); });
+    L.push('');
+  }
+  L.push('WINE & BUBBLES (750ml)');
+  r.wineRows.forEach(function(w){ L.push('  ' + w.bottles + ' × ' + w.name); });
+  L.push('');
+  L.push('BEER (12 oz)');
+  r.beerRows.forEach(function(b){ L.push('  ' + b.cans + ' cans ' + b.name + '  (' + b.sub + ')'); });
+  L.push('');
+  L.push('MIXERS & NON-ALCOHOLIC');
+  r.naRows.forEach(function(n){ L.push('  ' + n.qty + ' — ' + n.name.replace(/&amp;/g,'&')); });
+  L.push('');
+  L.push('ESTIMATED BOTTLE COST');
+  TIERS.forEach(function(t){
+    L.push('  ' + t.name + ' (' + t.range.replace('–','-') + '): ' + money(budget(t.id)));
+  });
+  L.push('');
+  L.push('Ice, disposables, glassware and bar equipment are included in your package.');
+  L.push('Estimate only — bring this to your consultation and we’ll refine it together.');
+  return L.join('\n');
+}
+
+/* ══════════ Tier budget ══════════ */
+function budget(tier){
+  var r = calc(), t = 0;
+  r.bottles.forEach(function(b){ t += b.bottles * EST[b.kind][tier]; });
+  r.wineRows.forEach(function(w){ t += w.bottles * EST[w.spark ? 'spark' : 'wine'][tier]; });
+  r.beerRows.forEach(function(b){ t += b.cans * EST.beer[tier]; });
+  return t;
+}
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+
+function renderTiers(){
+  $('tgrid').innerHTML = TIERS.map(function(t){
+    var tot = budget(t.id);
+    var per = S.guests > 0 ? tot/S.guests : 0;
+    return '<div class="tcard' + (S.tier===t.id?' on':'') + '" data-t="' + t.id + '">' +
+      '<div class="tcard-t"><span class="tcard-n">' + t.name + '</span>' +
+      '<span class="tcard-r">' + t.range + '</span></div>' +
+      '<div class="tcard-b">' + t.blurb + '</div>' +
+      '<div class="tcard-c"><b>' + money(tot) + '</b>' +
+      '<span>Your list<br>' + money(per) + ' per guest</span></div></div>';
+  }).join('');
+}
+
+function renderBrands(){
+  $('pills').innerHTML = Object.keys(BRANDS).map(function(c){
+    return '<button class="pill' + (S.brandCat===c?' on':'') + '" data-c="' +
+      esc(c) + '">' + esc(c) + '</button>';
+  }).join('');
+  var cat = BRANDS[S.brandCat];
+  if(!cat){ S.brandCat = Object.keys(BRANDS)[0]; cat = BRANDS[S.brandCat]; }
+  var isBeer = !!BEER_CATS[S.brandCat];
+  $('bgrid').innerHTML = TIERS.map(function(t){
+    var list = cat[t.id] || [];
+    return '<div class="bcol' + (S.tier===t.id?' on':'') + '">' +
+      '<div class="bcol-h"><span class="bcol-n">' + t.name + '</span>' +
+      '<span class="bcol-r">' + (isBeer ? 'per case of 24' : 'per 750ml') + '</span></div>' +
+      list.map(function(b){
+        return '<div class="brow"><span>' + esc(b[0]) + '</span><em>~$' + b[1] + '</em></div>';
+      }).join('') +
+      (isBeer ? '<div class="bnote">About ' + money(list.length ? list[0][1]/4 : 0) +
+        ' a six-pack.' + (t.id === 'standard'
+          ? ' A half-barrel keg pours around 165 pints and often beats cans per drink — ' +
+            'ask us whether your venue can take one.' : '') + '</div>' : '') +
+      '</div>';
+  }).join('');
+}
+
+/* ══════════ Visibility ══════════ */
+function applyPkg(){
+  var P = pkg();
+  var cats = P.cats;
+  ['cocktails','wine','beer','spirits'].forEach(function(c){
+    if(cats.indexOf(c) < 0) S.mix[c] = 0;
+  });
+  var sum = cats.reduce(function(s,c){ return s + (S.mix[c]||0); }, 0);
+  if(sum !== 100) cats.forEach(function(c,i){ S.mix[c] = P.mix[c]; });
+
+  $('ck_card').style.display   = cats.indexOf('cocktails') >= 0 ? '' : 'none';
+  $('well_card').style.display = cats.indexOf('spirits')   >= 0 ? '' : 'none';
+  $('stap_card').style.display = cats.indexOf('spirits')   >= 0 ? '' : 'none';
+}
+
+function renderAll(){
+  applyPkg();
+  renderPkgs(); renderLevels(); renderMix(); renderSplits(); renderCks();
+  renderStaples(); renderOut(); renderTiers(); renderBrands();
+}
+
+/* ══════════ Events ══════════ */
+$('pkgs').addEventListener('click', function(e){
+  var el = e.target.closest('[data-p]'); if(!el) return;
+  S.pkg = +el.getAttribute('data-p');
+  S.mix = {cocktails:0, wine:0, beer:0, spirits:0};
+  var P = pkg();
+  P.cats.forEach(function(c){ S.mix[c] = P.mix[c]; });
+  renderAll();
+});
+
+$('lvls').addEventListener('change', function(e){
+  if(e.target.name !== 'lvl') return;
+  S.level = e.target.value;
+  renderLevels(); renderStaples(); renderOut(); renderTiers();
+});
+
+function bindBasic(id, key, fmt){
+  $(id).addEventListener('input', function(){
+    S[key] = +this.value;
+    if(key === 'guests'){
+      $('na').max = S.guests; $('na_max').textContent = S.guests;
+      if(S.na > S.guests){ S.na = S.guests; $('na').value = S.na; $('na_v').textContent = S.na; }
+    }
+    $(id + '_v').textContent = fmt(S[key]);
+    renderStaples(); renderOut(); renderTiers();
+  });
+}
+bindBasic('g','guests',  function(v){ return v; });
+bindBasic('na','na',     function(v){ return v; });
+bindBasic('h','hours',   function(v){ return v + ' hrs'; });
+
+$('sp').addEventListener('input', function(){
+  S.sparkling = +this.value; $('sp_v').textContent = S.sparkling + '%';
+  renderOut(); renderTiers();
+});
+
+/* Grouped sliders — one moves, the rest rebalance */
+document.addEventListener('input', function(e){
+  var key = e.target.getAttribute && e.target.getAttribute('data-s');
+  if(!key) return;
+  var parts = key.split(':'), grp = parts[0], k = parts[1];
+  var obj, keys;
+  if(grp === 'mix'){  obj = S.mix;  keys = pkg().cats; }
+  if(grp === 'wine'){ obj = S.wine; keys = Object.keys(S.wine); }
+  if(grp === 'beer'){ obj = S.beer; keys = Object.keys(S.beer); }
+  if(grp === 'well'){ obj = S.well; keys = Object.keys(S.well); }
+  if(!obj) return;
+  rebalance(obj, keys, k, +e.target.value);
+  syncGroup(grp, obj, e.target);
+  if(grp === 'mix') renderMixBar();
+  renderStaples(); renderOut(); renderTiers();
+});
+
+/* Cocktail editing */
+$('cks').addEventListener('input', function(e){
+  var i = e.target.getAttribute('data-ck'); if(i === null) return;
+  var f = e.target.getAttribute('data-f');
+  var c = S.cocktails[+i];
+  c[f] = (f === 'oz' || f === 'modOz') ? +e.target.value : e.target.value;
+  if(f === 'name'){ renderOut(); return; }
+  renderCks(); renderStaples(); renderOut(); renderTiers();
+});
+$('cks').addEventListener('click', function(e){
+  var i = e.target.getAttribute && e.target.getAttribute('data-rm');
+  if(i === null || i === undefined) return;
+  S.cocktails.splice(+i, 1);
+  renderCks(); renderStaples(); renderOut(); renderTiers();
+});
+$('ck_add').addEventListener('click', function(){
+  if(S.cocktails.length >= pkg().maxCk) return;
+  S.cocktails.push({name:'Signature No. ' + (S.cocktails.length+1),
+    spirit:'Vodka', oz:1.5, mod:'None', modOz:0.5});
+  renderCks(); renderStaples(); renderOut(); renderTiers();
+});
+
+/* Staple toggles */
+$('staples').addEventListener('click', function(e){
+  var el = e.target.closest('[data-st]'); if(!el) return;
+  var k = el.getAttribute('data-st');
+  S.staples[k] = !S.staples[k];
+  renderStaples(); renderOut(); renderTiers();
+});
+
+/* Tier + brand-category selection */
+$('tgrid').addEventListener('click', function(e){
+  var el = e.target.closest('[data-t]'); if(!el) return;
+  S.tier = el.getAttribute('data-t');
+  renderTiers(); renderBrands();
+});
+$('pills').addEventListener('click', function(e){
+  var el = e.target.closest('[data-c]'); if(!el) return;
+  S.brandCat = el.getAttribute('data-c');
+  renderBrands();
+});
+
+/* Copy */
+$('copy').addEventListener('click', function(){
+  var btn = this, txt = plain();
+  function done(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy list'; }, 1800); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, fallback);
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(err){ btn.textContent = 'Press Ctrl+C'; }
+    document.body.removeChild(ta);
+  }
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
